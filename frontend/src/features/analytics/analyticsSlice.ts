@@ -1,55 +1,43 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-export interface SkillData {
+interface TopSkill {
   skill: string;
-  frequency: number;
-}
-
-export interface SalaryData {
-  desired_role: string;
-  avg_salary: number;
+  count: number;
 }
 
 interface AnalyticsState {
-  skills: SkillData[];
-  salaries: SalaryData[];
-  status: 'idle' | 'loading' | 'failed';
+  totalJobs: number;
+  topSkills: TopSkill[];
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: AnalyticsState = {
-  skills: [],
-  salaries: [],
-  status: 'idle',
+  totalJobs: 0,
+  topSkills: [],
+  loading: false,
+  error: null,
 };
-
-export const fetchTopSkills = createAsyncThunk('analytics/fetchTopSkills', async () => {
-  const response = await axios.get('http://localhost:8000/skills/top');
-  return response.data;
-});
-
-export const fetchSalaries = createAsyncThunk('analytics/fetchSalaries', async () => {
-  const response = await axios.get('http://localhost:8000/analytics/salary');
-  return response.data;
-});
 
 export const analyticsSlice = createSlice({
   name: 'analytics',
   initialState,
-  reducers: {},
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchTopSkills.pending, (state) => {
-        state.status = 'loading';
-      })
-      .addCase(fetchTopSkills.fulfilled, (state, action) => {
-        state.status = 'idle';
-        state.skills = action.payload;
-      })
-      .addCase(fetchSalaries.fulfilled, (state, action) => {
-        state.salaries = action.payload;
-      });
+  reducers: {
+    setDashboardData: (
+      state,
+      action: PayloadAction<{ totalJobs: number; topSkills: TopSkill[] }>
+    ) => {
+      state.totalJobs = action.payload.totalJobs;
+      state.topSkills = action.payload.topSkills;
+    },
+    setLoading: (state, action: PayloadAction<boolean>) => {
+      state.loading = action.payload;
+    },
+    setError: (state, action: PayloadAction<string | null>) => {
+      state.error = action.payload;
+    },
   },
 });
 
+export const { setDashboardData, setLoading, setError } = analyticsSlice.actions;
 export default analyticsSlice.reducer;

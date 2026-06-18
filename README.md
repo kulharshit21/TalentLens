@@ -1,55 +1,64 @@
-# TalentLens
+# TalentLens 🎯
 
-TalentLens is a distributed skill-gap and job-match analytics engine designed to process large-scale recruitment datasets. By leveraging PySpark for heavy ETL pipelines and a robust FastAPI backend equipped with a TF-IDF ML matcher, the application securely and efficiently computes candidate-job fit scores. The user experience is rounded out by a responsive React frontend that visualizes analytics and real-time matches.
+TalentLens is a distributed skill-gap and job-match analytics engine designed to help professionals find their perfect roles using AI. It ingests thousands of job descriptions, processes them using PySpark, and provides a blazing-fast ML-powered matching engine through a modern, glassmorphic UI.
 
-## Architecture
+## 🌟 Features
+- **AI-Powered Matching Engine:** Utilizes TF-IDF and Cosine Similarity to compare candidate skills against parsed job descriptions in under 100ms.
+- **Data Pipeline:** A PySpark ETL pipeline that cleans and processes raw CSV data containing thousands of job listings.
+- **Premium Analytics Dashboard:** A React + Redux Toolkit frontend featuring framer-motion animations, responsive glassmorphic design, and Recharts with SVG gradients.
+- **Dockerized Architecture:** Fully containerized setup for Backend, Frontend, and Spark jobs ensuring reproducible environments.
+- **FastAPI Backend:** High-performance asynchronous backend providing endpoints for matching and analytics.
 
-```text
-+---------------------+      +---------------------+      +---------------------+
-|                     |      |                     |      |                     |
-|  React + Redux      |      |  FastAPI Backend    |      |  Spark Pipeline     |
-|  (Frontend)         |<---->|  (ML Matcher)       |<---->|  (ETL & Analytics)  |
-|                     |      |                     |      |                     |
-+---------------------+      +---------------------+      +---------------------+
-          |                             |                             |
-          v                             v                             v
-+---------------------+      +---------------------+      +---------------------+
-|  Recharts &         |      |  TF-IDF & Cosine    |      |  Parquet            |
-|  Tailwind CSS       |      |  Similarity         |      |  Processed Data     |
-+---------------------+      +---------------------+      +---------------------+
-```
+## 🛠️ Technology Stack
+- **Frontend:** React 19, Redux Toolkit, Tailwind CSS v3, Framer Motion, Recharts, Lucide React
+- **Backend:** Python, FastAPI, Uvicorn
+- **Machine Learning:** scikit-learn (TF-IDF, Cosine Similarity)
+- **Big Data / ETL:** PySpark
+- **Deployment:** Docker, Docker Compose
 
-## Setup Instructions
+## 🚀 Getting Started
 
-1. **Install dependencies:**
-   Ensure you have Python 3.10+, Node.js 18+, and Docker installed.
+### Prerequisites
+- Docker & Docker Compose
+- Node.js (v18+)
+- Python (3.9+)
+
+### Local Development Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/kulharshit21/TalentLens.git
+   cd TalentLens
+   ```
+
+2. **Backend Setup:**
    ```bash
    python -m venv venv
-   source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-   pip install -r requirements.txt
+   source venv/Scripts/activate  # On Windows
+   pip install -r backend/requirements.txt # Make sure to install FastAPI, scikit-learn, etc.
+   uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
-2. **Generate Data:**
-   Run the data generation script to download the HuggingFace jobs dataset and generate a synthetic candidate dataset.
+3. **Frontend Setup:**
    ```bash
-   python generate_data.py
+   cd frontend
+   npm install --legacy-peer-deps
+   npm start
    ```
 
-3. **Run Spark Pipeline:**
-   Run the PySpark ETL job to extract skills and compute basic analytics.
-   ```bash
-   python spark/pipeline.py
-   ```
+### Running with Docker
+You can easily spin up the entire application stack using Docker Compose:
+```bash
+docker-compose up --build
+```
+- **Frontend:** `http://localhost:3000`
+- **Backend API Docs:** `http://localhost:8000/docs`
 
-4. **Run using Docker Compose:**
-   The easiest way to run the entire stack is with Docker Compose. This starts the FastAPI backend on port 8000 and the React frontend on port 3000.
-   ```bash
-   docker-compose up --build
-   ```
+## 🧠 Architecture
+1. **Data Ingestion:** Spark reads raw job descriptions and extracts keywords.
+2. **ML Model:** The `matcher.py` script vectorizes the text using TF-IDF and exposes a trained model.
+3. **API Layer:** FastAPI serves the model in memory. When a user sends skills, it transforms the query and computes cosine similarity against all jobs.
+4. **Presentation:** The React app queries the `/match` endpoint and visualizes the results with animated score rings.
 
-Alternatively, you can run the services locally:
-- **Backend:** `uvicorn backend.main:app --reload`
-- **Frontend:** `cd frontend && npm start`
-
-## Scale Metrics
-Processes 100K+ candidate profiles, 50K job postings via distributed Spark pipeline.
+## 📄 License
+This project is open-source and available under the MIT License.

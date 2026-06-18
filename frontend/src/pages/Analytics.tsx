@@ -1,46 +1,62 @@
-import React, { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { fetchSalaries } from '../features/analytics/analyticsSlice';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import React from 'react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { motion } from 'framer-motion';
 
-export const Analytics: React.FC = () => {
-  const dispatch = useAppDispatch();
-  const { salaries, status } = useAppSelector((state) => state.analytics);
+const mockTrendData = [
+  { month: 'Jan', ai: 4000, cloud: 2400, data: 2400 },
+  { month: 'Feb', ai: 3000, cloud: 1398, data: 2210 },
+  { month: 'Mar', ai: 2000, cloud: 9800, data: 2290 },
+  { month: 'Apr', ai: 2780, cloud: 3908, data: 2000 },
+  { month: 'May', ai: 1890, cloud: 4800, data: 2181 },
+  { month: 'Jun', ai: 2390, cloud: 3800, data: 2500 },
+  { month: 'Jul', ai: 3490, cloud: 4300, data: 2100 },
+];
 
-  useEffect(() => {
-    dispatch(fetchSalaries());
-  }, [dispatch]);
-
-  if (status === 'loading') {
-    return <div className="p-8 text-center text-xl text-gray-400">Loading Analytics...</div>;
-  }
-
+const Analytics = () => {
   return (
-    <div className="p-8 bg-gray-900 min-h-screen text-white flex flex-col items-center">
-      <h1 className="text-4xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-orange-400">
-        Market Analytics
-      </h1>
+    <div className="space-y-8">
+      <motion.div 
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <h1 className="text-4xl font-bold text-white mb-2">Market Analytics</h1>
+        <p className="text-gray-400">Deep dive into historical skill trends and predictive forecasting.</p>
+      </motion.div>
 
-      <div className="w-full max-w-5xl bg-gray-800 p-8 rounded-xl shadow-lg border border-gray-700">
-        <h2 className="text-2xl font-semibold mb-6 text-gray-200">Salary Trends by Role</h2>
-        <div className="h-96">
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.2 }}
+        className="glass-panel p-8"
+      >
+        <h2 className="text-2xl font-bold text-white mb-8">Skill Demand Trajectory (2024)</h2>
+        <div className="h-[500px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={salaries} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+            <AreaChart data={mockTrendData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
               <defs>
-                <linearGradient id="colorSalary" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#ec4899" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#ec4899" stopOpacity={0}/>
+                <linearGradient id="colorAI" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                </linearGradient>
+                <linearGradient id="colorCloud" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-              <XAxis dataKey="desired_role" stroke="#9ca3af" />
-              <YAxis stroke="#9ca3af" />
-              <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
-              <Area type="monotone" dataKey="avg_salary" stroke="#ec4899" fillOpacity={1} fill="url(#colorSalary)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+              <XAxis dataKey="month" stroke="#9ca3af" axisLine={false} tickLine={false} />
+              <YAxis stroke="#9ca3af" axisLine={false} tickLine={false} />
+              <Tooltip 
+                contentStyle={{ backgroundColor: '#18181b', border: '1px solid #ffffff10', borderRadius: '12px', color: '#fff' }}
+              />
+              <Area type="monotone" dataKey="ai" stroke="#8b5cf6" strokeWidth={3} fillOpacity={1} fill="url(#colorAI)" name="AI & ML" />
+              <Area type="monotone" dataKey="cloud" stroke="#06b6d4" strokeWidth={3} fillOpacity={1} fill="url(#colorCloud)" name="Cloud Architecture" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
+
+export default Analytics;

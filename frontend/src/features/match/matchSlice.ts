@@ -1,49 +1,44 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 export interface MatchResult {
-  job_title: string;
-  company: string;
+  job_id: string;
+  title: string;
   score: number;
+  matched_keywords: string[];
 }
 
 interface MatchState {
+  candidateSkills: string[];
   matches: MatchResult[];
-  status: 'idle' | 'loading' | 'failed';
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: MatchState = {
+  candidateSkills: [],
   matches: [],
-  status: 'idle',
+  loading: false,
+  error: null,
 };
-
-export const fetchMatches = createAsyncThunk(
-  'match/fetchMatches',
-  async (candidate_skills: string[]) => {
-    const response = await axios.post('http://localhost:8000/match', {
-      candidate_skills,
-    });
-    return response.data.matches;
-  }
-);
 
 export const matchSlice = createSlice({
   name: 'match',
   initialState,
-  reducers: {},
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchMatches.pending, (state) => {
-        state.status = 'loading';
-      })
-      .addCase(fetchMatches.fulfilled, (state, action) => {
-        state.status = 'idle';
-        state.matches = action.payload;
-      })
-      .addCase(fetchMatches.rejected, (state) => {
-        state.status = 'failed';
-      });
+  reducers: {
+    setCandidateSkills: (state, action: PayloadAction<string[]>) => {
+      state.candidateSkills = action.payload;
+    },
+    setMatches: (state, action: PayloadAction<MatchResult[]>) => {
+      state.matches = action.payload;
+    },
+    setLoading: (state, action: PayloadAction<boolean>) => {
+      state.loading = action.payload;
+    },
+    setError: (state, action: PayloadAction<string | null>) => {
+      state.error = action.payload;
+    },
   },
 });
 
+export const { setCandidateSkills, setMatches, setLoading, setError } = matchSlice.actions;
 export default matchSlice.reducer;
