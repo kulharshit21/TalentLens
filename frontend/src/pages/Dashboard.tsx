@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setDashboardData, setLoading, setError } from '../features/analytics/analyticsSlice';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { motion } from 'framer-motion';
@@ -38,6 +38,11 @@ const Dashboard = () => {
           { skill: 'AWS', count: 6100 },
           { skill: 'React', count: 5400 },
           { skill: 'Machine Learning', count: 4800 },
+        ],
+        salaryData: [
+          { role: 'Data Scientist', salary: 135000 },
+          { role: 'Full Stack Engineer', salary: 120000 },
+          { role: 'ML Engineer', salary: 145000 },
         ]
       }));
       dispatch(setLoading(false));

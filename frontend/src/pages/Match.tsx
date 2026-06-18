@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setCandidateSkills, setMatches, setLoading, setError } from '../features/match/matchSlice';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
